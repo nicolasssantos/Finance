@@ -7,7 +7,7 @@ import { serve, check, section, finish, buildPlanilha, buildExtrato, buildBrades
 import { spawnSync } from 'node:child_process';
 
 const { srv, url } = await serve();
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });  // CHROMIUM_PATH: usa um Chromium já instalado, em vez do que o Playwright baixaria
 const NOW = new Date('2026-10-12T15:00:00Z');
 const errors = [];
 
@@ -1021,6 +1021,121 @@ section('9m. Dividir um gasto entre mais de uma despesa (rateio)');
   check(!loja2.split && loja2.status === 'ok' && loja2.seg === 'Leite' && loja2.amt === 100.01, 'depois de salvar, o lançamento volta a ter uma despesa só (sem divisão)', loja2);
 }
 await cR.ctx.close();
+
+section('9n. Onde foi o dinheiro (responsável e categoria) e o mês vigente');
+{
+  const rowsW = [
+    ['01/09', 'MERCADO A', 500, 'Nicolas & Ana Paula', 'Mercado', 'Cartão Credito', 'Despesa'],
+    ['02/09', 'RESTAURANTE B', 200, 'Nicolas', 'Restaurante', 'Cartão Credito', 'Despesa'],
+    ['03/09', 'FARMACIA C', 100, 'Ana Paula', 'Farmacia', 'Cartão Credito', 'Despesa'],
+    ['04/09', 'LOJA D', 150, 'Nicolas', 'Restaurante', 'Cartão Credito', 'Despesa'],
+    ['05/09', 'LOJA K', 20, 'Ana Paula', 'Esportes', 'Cartão Credito', 'Despesa'],
+    ['06/09', 'LOJA L', 10, 'Nicolas', 'Estacionamento', 'Cartão Credito', 'Despesa'],
+    ['07/09', 'RACAO E', 900, 'Granja', 'Ração Granja', 'Cartão Credito', 'Despesa'],
+    ['08/09', 'POSTO J', 100, 'Granja', 'Combustível', 'Cartão Credito', 'Despesa'],
+    ['09/09', 'MEDIC F', 300, 'Leite', 'Medicamento Leite', 'Cartão Credito', 'Despesa'],
+    ['10/09', 'ORDENHA G', 1200, 'Investimento Leite', 'Manutenção Ordenha Leite', 'Cartão Credito', 'Despesa'],
+    ['11/09', 'POSTO H', 260, 'Combustivel', 'Combustível', 'Cartão Credito', 'Despesa'],
+    ['12/09', 'ALEVINO I', 400, 'Peixe', 'Outros', 'Cartão Credito', 'Despesa'],
+  ];
+  const plW = buildPlanilhaSet('planilha-onde.xlsx', rowsW);
+  const exO = buildExtrato('extrato-vigente.xlsx', [['12/10/2026', 'FORNECEDOR DE OUTUBRO', 80, 'EDUARDO SILVEIRA']]);
+  const cW = await newPage('light', {}, new Date('2026-10-22T15:00:00Z')); const pw = cW.page;
+  await pw.goto(url + '/index.html'); await pw.waitForFunction(() => /Nenhum lançamento/.test(document.querySelector('#v-resumo').innerText));
+  await importFile(pw, plW, '#hYear'); await goAndWait(pw);
+  await tab(pw, 'resumo');
+  const nrm = (s) => String(s).replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
+  const secsW = () => pw.locator('#whereCard .bkg').evaluateAll((rs) => rs.map((r) => [r.children[0].textContent.trim(), r.querySelector('.num').firstChild.textContent.replace(/ /g, ' ').trim(), r.querySelector('.pct').textContent.trim()]));
+  const rowsOfW = () => pw.locator('#whereCard .bkr').evaluateAll((rs) => rs.map((r) => [r.querySelector('.t').textContent.trim(), r.querySelector('.v').firstChild.textContent.replace(/ /g, ' ').trim(), r.querySelector('.pct').textContent.trim()]));
+  const crossW = () => pw.locator('#whereCard .bkx .kv').evaluateAll((rs) => rs.map((r) => [r.children[0].textContent.trim(), r.querySelector('.num').firstChild.textContent.replace(/ /g, ' ').trim(), r.querySelector('.pct').textContent.trim()]));
+
+  check(await pw.locator('#bdg').evaluate((e) => e.hidden && getComputedStyle(e).display === 'none'), 'sem nada para confirmar, o selo da aba Confirmar some (não mostra um "0")');
+
+  // --- mês vigente (o mês de hoje, que é o mês da fatura em andamento)
+  check(/set 2026/i.test(await pw.locator('#rMnav .m').innerText()) && await pw.locator('#rMnav [data-mnow]').count() === 1, 'em setembro, a navegação oferece "Ir para o mês vigente"');
+  await pw.locator('#rMnav [data-mnow]').click();
+  check(/out 2026/i.test(await pw.locator('#rMnav .m').innerText()) && /Mês vigente/.test(await pw.locator('#rMnav .mnow.on').innerText()) && await pw.locator('#rMnav [data-mnow]').count() === 0, 'tocar nele abre outubro e marca "Mês vigente"');
+  const emp = nrm(await pw.locator('#v-resumo .card.empty').innerText());
+  check(/Sem lançamentos em out 2026/.test(emp) && /último mês com lançamentos é set 2026/.test(emp), 'mês vigente ainda sem fatura importada: explica e indica o último mês com lançamentos', emp);
+  check(!/Sem despesas neste mês|frente a/.test(nrm(await pw.locator('#v-resumo').innerText())), 'e não repete o aviso nem compara com o mês anterior (o cartão acima já explica)');
+  await shot(pw, '32-mes-vigente-vazio');
+  await pw.locator('#v-resumo .card.empty [data-gom]').click();
+  check(/set 2026/i.test(await pw.locator('#rMnav .m').innerText()), '"Ver set 2026" leva ao último mês com lançamentos');
+
+  // --- por responsável: casa e fazenda separadas, com subtotal
+  check(JSON.stringify(await secsW()) === JSON.stringify([['Casa', 'R$ 980,00', '24%'], ['Fazenda', 'R$ 3.160,00', '76%']]), 'Por responsável: seções Casa (R$ 980,00) e Fazenda (R$ 3.160,00) com a parte de cada uma', await secsW());
+  const wantResp = [['Nicolas & Ana Paula', 'R$ 500,00', '12%'], ['Nicolas', 'R$ 360,00', '9%'], ['Ana Paula', 'R$ 120,00', '3%'], ['Investimento Leite', 'R$ 1.200,00', '29%'], ['Granja', 'R$ 1.000,00', '24%'], ['Peixe', 'R$ 400,00', '10%'], ['Leite', 'R$ 300,00', '7%'], ['Combustivel', 'R$ 260,00', '6%']];
+  check(JSON.stringify(await rowsOfW()) === JSON.stringify(wantResp), 'cada responsável aparece sob o seu grupo, do maior para o menor, com valor e % do total', await rowsOfW());
+  check(await pw.locator('#v-resumo .big').count() === 1 && nrm(await pw.locator('#v-resumo .big').innerText()) === 'R$ 4.140,00', 'o total do mês no topo continua R$ 4.140,00 (casa + fazenda)');
+  const hs = await pw.locator('#whereCard .bkr').evaluateAll((rs) => rs.map((r) => r.getBoundingClientRect().height));
+  check(hs.every((h) => h >= 44) && await noOverflow(pw), 'linhas com área de toque de pelo menos 44 px e sem rolagem horizontal', hs);
+  await pw.evaluate(() => document.querySelector('#whereCard').scrollIntoView({ block: 'start' }));
+  await shot(pw, '33-onde-foi-responsavel');
+  await pw.emulateMedia({ colorScheme: 'dark' });
+  await shot(pw, '33b-onde-foi-responsavel-escuro');
+  check(await noOverflow(pw), 'modo escuro: sem rolagem horizontal no cartão novo');
+  await pw.emulateMedia({ colorScheme: 'light' });
+
+  // --- tocar em um responsável abre as categorias dele
+  await pw.locator('#whereCard .bkr', { hasText: 'Granja' }).click();
+  check(JSON.stringify(await crossW()) === JSON.stringify([['Ração Granja', 'R$ 900,00', '90%'], ['Combustível', 'R$ 100,00', '10%']]), 'tocar em Granja mostra as categorias dele (Ração Granja 90% e Combustível 10%)', await crossW());
+  check(await pw.locator('#whereCard .bkr[aria-expanded="true"]').count() === 1, 'a linha aberta fica marcada como expandida');
+  await shot(pw, '34-onde-foi-aberto');
+  await pw.locator('#whereCard .bkr', { hasText: 'Leite' }).first().click();
+  check(await pw.locator('#whereCard .bkx').count() === 1 && /Em que categorias foi o gasto de Investimento Leite/.test(await pw.locator('#whereCard .bkx').innerText()), 'abrir outra linha fecha a anterior (só uma aberta)');
+  await pw.locator('#whereCard .bkr', { hasText: 'Granja' }).click();
+  await pw.locator('#whereCard [data-see]').click();
+  check(await pw.locator('.tab[data-t="gastos"].on').count() === 1 && /Responsável: Granja/.test(await pw.locator('#gX').innerText()), '"Ver os 2 lançamentos" abre Gastos já filtrado por Granja');
+  const gh = nrm(await pw.locator('#gList .kv').first().innerText());
+  check(/^2 lançamentos R\$ 1\.000,00$/.test(gh) && await pw.locator('#gList .tx').count() === 2, 'a lista tem os mesmos 2 lançamentos e a soma (R$ 1.000,00) bate com o Resumo', gh);
+  await shot(pw, '35-gastos-filtrado');
+  await pw.locator('#gX [data-gx="seg"]').click();
+  check(await pw.locator('#gX .chip').count() === 0 && await pw.locator('#gList .tx').count() === 12, 'tirar o filtro volta a mostrar os 12 lançamentos do mês');
+
+  // --- por categoria
+  await tab(pw, 'resumo');
+  await pw.locator('[data-bt="cat"]').click();
+  const wantCat = [['Manutenção Ordenha Leite', 'R$ 1.200,00', '29%'], ['Ração Granja', 'R$ 900,00', '22%'], ['Mercado', 'R$ 500,00', '12%'], ['Outros', 'R$ 400,00', '10%'], ['Combustível', 'R$ 360,00', '9%'], ['Restaurante', 'R$ 350,00', '8%'], ['Medicamento Leite', 'R$ 300,00', '7%'], ['Farmacia', 'R$ 100,00', '2%']];
+  check(JSON.stringify(await rowsOfW()) === JSON.stringify(wantCat), 'Por categoria: as 8 maiores, com valor e % do total', await rowsOfW());
+  check(/Ver todas as 10 categorias/.test(await pw.locator('#catAllBtn').innerText()), 'com mais de 8 categorias, oferece "Ver todas as 10 categorias"');
+  await pw.locator('#catAllBtn').click();
+  const allCat = await rowsOfW();
+  check(allCat.length === 10 && allCat[8][0] === 'Esportes' && allCat[9][0] === 'Estacionamento' && /Mostrar só as 8 maiores/.test(await pw.locator('#catAllBtn').innerText()), '"Ver todas" mostra as 10 (até Esportes e Estacionamento) e passa a oferecer "Mostrar só as 8 maiores"');
+  await pw.locator('#catAllBtn').click();
+  await pw.locator('#whereCard .bkr', { hasText: 'Combustível' }).click();
+  check(JSON.stringify(await crossW()) === JSON.stringify([['Combustivel', 'R$ 260,00', '72%'], ['Granja', 'R$ 100,00', '28%']]), 'tocar em Combustível mostra quem gastou (Combustivel 72%, Granja 28%)', await crossW());
+  await pw.evaluate(() => document.querySelector('#whereCard').scrollIntoView({ block: 'start' }));
+  await shot(pw, '36-onde-foi-categoria');
+  await pw.locator('#whereCard [data-cg="casa"]').click();
+  const casaCat = await rowsOfW();
+  check(JSON.stringify(casaCat.map((r) => r[0])) === JSON.stringify(['Mercado', 'Restaurante', 'Farmacia', 'Esportes', 'Estacionamento']) && casaCat[0][2] === '51%', 'filtro Casa: só as categorias da casa, com % da casa (Mercado 51% de R$ 980,00)', casaCat);
+  await pw.locator('#whereCard .bkr', { hasText: 'Restaurante' }).click();
+  await pw.locator('#whereCard [data-see]').click();
+  check(/Categoria: Restaurante/.test(await pw.locator('#gX').innerText()) && await pw.locator('#gChips .chip.on').innerText() === 'Casa', 'da categoria Restaurante (filtro Casa), Gastos abre com a categoria e o grupo Casa');
+  const gh2 = nrm(await pw.locator('#gList .kv').first().innerText());
+  check(/^2 lançamentos R\$ 350,00$/.test(gh2), 'e mostra os 2 lançamentos de Restaurante (R$ 350,00)', gh2);
+  await pw.locator('#gX [data-gx="cat"]').click();
+  await pw.locator('#gChips [data-f="all"]').click();
+
+  // --- no ano, abre o cruzamento, mas sem o atalho para Gastos (Gastos é por mês)
+  await tab(pw, 'resumo');
+  await pw.locator('[data-rv="ano"]').click();
+  await pw.locator('#whereCard .bkr', { hasText: 'Mercado' }).first().click();
+  check(await pw.locator('#whereCard .bkx').count() === 1 && /Quem gastou em Mercado/.test(await pw.locator('#whereCard .bkx').innerText()) && await pw.locator('#whereCard [data-see]').count() === 0, 'na visão do Ano, abre o cruzamento e não oferece "ver em Gastos"');
+  await pw.locator('[data-rv="mes"]').click();
+
+  // --- mês vigente com lançamentos
+  await importFile(pw, exO, '[data-c="date"]'); await goAndWait(pw);
+  await tab(pw, 'resumo');
+  check(/out 2026/i.test(await pw.locator('#rMnav .m').innerText()) && /Mês vigente/.test(await pw.locator('#rMnav .mnow.on').innerText()), 'depois de importar a fatura de outubro, o app abre no mês vigente (out 2026)');
+  check(nrm(await pw.locator('#v-resumo .big').innerText()) === 'R$ 80,00' && await pw.locator('#v-resumo .card.empty').count() === 0, 'e mostra os gastos de outubro (R$ 80,00)');
+  await tab(pw, 'gastos');
+  check(/out 2026/i.test(await pw.locator('#gMnav .m').innerText()) && /Mês vigente/.test(await pw.locator('#gMnav .mnow.on').innerText()), 'Gastos usa a mesma navegação, com o mês vigente marcado');
+  await pw.locator('#gMnav [data-mv="-1"]').click();
+  await pw.locator('#gMnav [data-mnow]').click();
+  check(/out 2026/i.test(await pw.locator('#gMnav .m').innerText()), 'em Gastos, "Ir para o mês vigente" também volta para outubro');
+  await cW.ctx.close();
+}
 
 section('10. Sem erros no console');
 check(errors.length === 0, 'nenhum erro de JavaScript nem de console', errors);

@@ -56,6 +56,8 @@ O app está publicado no Netlify, em <https://casa-fazenda-saude-financeira.netl
    - **Dividir entre mais de uma despesa** (rateio, ex.: a ração que serve Granja e Leite): escolha responsável, categoria e valor de cada parte; a soma tem que fechar com o total (o botão "Restante" completa a última parte; com duas partes, a outra se ajusta sozinha). Em um lugar com vários lançamentos, os valores valem para o total e cada lançamento é dividido na mesma proporção, fechando em centavos. Também dá para dividir um lançamento pela folha de edição em **Gastos**. No Resumo, em Gastos e na exportação, cada parte conta na sua despesa; a lista de Gastos marca como "Dividido · total R$ …". O app lembra a última divisão do lugar e oferece "Dividir como da última vez" (nunca classifica sozinho um lugar dividido). O backup JSON guarda o lançamento inteiro com as suas partes.
 3. **Resumo** e **Gastos**: para onde o dinheiro está indo, por casa x fazenda, responsável, categoria e mês. Cada gasto mostra de qual cartão saiu (Nicolas, Ana Paula ou Eduardo).
    - **Regra dos cartões:** todo gasto da fazenda está no cartão **Eduardo**; os cartões **Nicolas** e **Ana Paula** são da casa. Ao classificar um gasto, o app só oferece as operações da fazenda (Leite, Granja, Peixe, Combustível, Outros e os investimentos) para o cartão Eduardo, e só as pessoas da casa para os outros dois. O cartão **Fazenda por operação**, no topo do Resumo (mês e ano), mostra quanto cada operação gastou, com o investimento separado do custeio (parte listrada) e quanto da fazenda ainda está sem operação ("A classificar").
+   - **Mês vigente:** o app agrupa os gastos pelo **mês da fatura** (o mês que você escolhe ao importar o extrato). A navegação de mês, no Resumo e em Gastos, marca **"Mês vigente"** quando você está no mês de hoje e, em outro mês, oferece **"Ir para o mês vigente"**. Se a fatura do mês vigente ainda não foi importada, o Resumo explica e leva ao último mês com lançamentos.
+   - **Onde foi o dinheiro** (Resumo, mês e ano): um cartão com duas abas. **Por responsável** separa Casa e Fazenda, cada grupo com o seu subtotal, e lista cada responsável do maior para o menor, com valor e % do total. **Por categoria** lista as 8 maiores (botão "Ver todas"), com o filtro Tudo / Casa / Fazenda. Tocar em uma linha abre o cruzamento (as categorias de um responsável, ou quem gastou em uma categoria) e, na visão do mês, o botão **"Ver os N lançamentos em Gastos"** abre a lista já filtrada, com a soma batendo com a linha do Resumo; o filtro aparece como uma etiqueta que se tira com ×.
    - No **Resumo**, a chave **Mês | Ano** troca para o **histórico do ano**: escolha o ano (2026 em diante) e veja janeiro a dezembro num gráfico e numa tabela, com total, média mensal e saldo. Toque em um mês para abri-lo.
 4. **Ajustes > Backup**: baixe um backup JSON de vez em quando (restaura tudo, inclusive aprendizado). O Excel é só para consulta.
 
@@ -77,7 +79,8 @@ docs/briefing.md    regras de negócio e histórico
 
 ```bash
 npm install
-npm test              # modo local, Chromium com viewport de celular (mais de 200 verificações)
+npm test              # modo local, Chromium com viewport de celular (mais de 290 verificações)
+                      # CHROMIUM_PATH=/caminho/do/chromium npm test  usa um Chromium já instalado
 npm run test:cloud    # contra o emulador do Firebase (precisa de Java; 27 verificações)
 ```
 

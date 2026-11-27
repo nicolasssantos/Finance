@@ -23,7 +23,7 @@ async function listDocs(uid, col, token = 'owner') {
 }
 
 const { srv, url } = await serve();
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const errors = [];
 async function device(name) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });

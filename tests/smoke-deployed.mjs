@@ -8,7 +8,7 @@ import { OUT } from './helpers.mjs';
 const url = process.argv[2];
 if (!url) { console.error('Uso: npm run smoke -- https://endereco-do-site'); process.exit(2); }
 const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY } : undefined;
-const browser = await chromium.launch({ proxy });
+const browser = await chromium.launch({ proxy, executablePath: process.env.CHROMIUM_PATH || undefined });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 const page = await ctx.newPage();
 const errs = [];

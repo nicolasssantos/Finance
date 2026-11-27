@@ -57,12 +57,16 @@ button{cursor:pointer}
 .tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tab.on{color:var(--accent);font-weight:600}
 .badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--new);color:#4a3d00;border:1.5px solid var(--new-edge);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.badge[hidden]{display:none}   /* sem isso o "display:flex" acima vence o atributo hidden e aparece um "0" */
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .badge{color:#fff0a3}}
 :root[data-theme="dark"] .badge{color:#fff0a3}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
 .card h3{margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .mnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.mnav .m{font-weight:600;font-size:16px;text-transform:capitalize}
+.mnav .m{font-weight:600;font-size:16px;text-transform:capitalize;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.mnow{font-size:12px;font-weight:600;text-transform:none;color:var(--accent);background:none;border:0;padding:2px 6px;border-radius:8px;min-height:0}
+.mnow.on{background:var(--accent-soft);padding:2px 10px;border-radius:999px}
+button.mnow{text-decoration:underline;text-underline-offset:3px}
 .ibtn{background:var(--surface);border:1px solid var(--line);border-radius:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center}
 .ibtn[disabled]{opacity:.35;cursor:not-allowed}
 .ibtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -87,6 +91,24 @@ button{cursor:pointer}
 .bar.two i{border-radius:0;min-width:0}
 .pct{color:var(--muted);font-size:12px;margin-left:6px;font-family:var(--font);font-weight:400}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
+.sw button{border:0;background:transparent;border-radius:9px;padding:9px 8px;font-weight:500;color:var(--ink2);min-height:40px}
+.sw button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.bkg{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:16px 0 2px;padding-bottom:6px;border-bottom:2px solid var(--line);font-weight:600;font-size:14px}
+.bkg:first-of-type{margin-top:4px}
+.bkg .pct{font-weight:400}
+.bk{border-bottom:1px solid var(--line)}
+.bk:last-child{border-bottom:0}
+.bkr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline;width:100%;background:none;border:0;padding:10px 0;text-align:left;min-height:50px}
+.bkr .nm{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px}
+.bkr .nm .t{overflow-wrap:anywhere}
+.bkr .v{font-size:14px;text-align:right;white-space:nowrap}
+.bkr .bar{grid-column:1/-1}
+.bkr .chev{color:var(--muted);font-size:12px;transition:transform .15s}
+.bkr[aria-expanded=true] .chev{transform:rotate(90deg)}
+.bkx{background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:6px}
+.bkx .kv{font-size:13px}
+.bkx .btn{margin-top:4px;min-height:40px;padding:8px 12px}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px;min-height:34px}
 .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
 .chip .dot{width:9px;height:9px}
@@ -203,6 +225,7 @@ svg text{fill:var(--muted);font-family:var(--font)}
       <div class="mnav" id="gMnav"></div>
       <input type="search" id="q" placeholder="Buscar lugar ou categoria" aria-label="Buscar">
       <div class="chips" id="gChips"></div>
+      <div class="chips" id="gX"></div>
       <div class="list" id="gList"></div>
     </section>
     <section class="view" id="v-importar">
@@ -276,7 +299,7 @@ function fmtIn(n){return n>0?n.toFixed(2).replace('.',','):''}   /* valor para c
 
 /* ---------- estado ---------- */
 var S={db:null,tx:{},years:{},cfg:{holders:Object.assign({},DEF_HOLDERS),cats:DEF_CATS.slice(),map:null},
-  tab:'resumo',ym:ymNow()<MIN_YM?MIN_YM:ymNow(),rview:'mes',year:Math.max(MIN_YEAR,new Date().getFullYear()),catGrp:'all',gf:'all',q:'',draft:{},showAll:false,lopen:{},imp:null,readonly:false,ready:false,err:''};
+  tab:'resumo',ym:ymNow()<MIN_YM?MIN_YM:ymNow(),rview:'mes',year:Math.max(MIN_YEAR,new Date().getFullYear()),catGrp:'all',gf:'all',q:'',bt:'resp',bkOpen:'',catAll:false,gx:{seg:'',cat:''},draft:{},showAll:false,lopen:{},imp:null,readonly:false,ready:false,err:''};
 var statsCache=null;
 /* rawTx = o que está gravado. allTx = o que se soma, filtra e exporta: um gasto dividido (t.split) vira uma parte
    virtual por despesa (id "pai~n"), então Resumo, filtros e exportação funcionam sem saber do rateio. */
@@ -470,12 +493,17 @@ function render(){
 }
 /* um redesenho no meio da digitação apagaria o campo; sincronizações podem chegar a qualquer momento */
 function typingIn(sel){var a=document.activeElement;return !!(a&&a.closest&&a.closest(sel)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))}
+/* mês vigente = o mês de hoje, que é o mês da fatura em andamento (o app agrupa os gastos pelo mês da fatura) */
+function ymCur(){var n=ymNow();return n<MIN_YM?MIN_YM:n}
 function monthNav(){
-  return '<button class="ibtn" data-mv="-1" aria-label="Mês anterior"'+(S.ym<=MIN_YM?' disabled':'')+'><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="m">'+ymLabel(S.ym)+'</div><button class="ibtn" data-mv="1" aria-label="Próximo mês"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>';
+  var sub=S.ym===ymCur()?'<span class="mnow on">Mês vigente</span>':'<button type="button" class="mnow" data-mnow>Ir para o mês vigente</button>';
+  return '<button class="ibtn" data-mv="-1" aria-label="Mês anterior"'+(S.ym<=MIN_YM?' disabled':'')+'><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="m">'+ymLabel(S.ym)+sub+'</div><button class="ibtn" data-mv="1" aria-label="Próximo mês"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>';
 }
 function bindMonthNav(root){
   $$('[data-mv]',root).forEach(function(b){b.onclick=function(){var n=ymAdd(S.ym,+b.dataset.mv);if(n<MIN_YM)return;S.ym=n;ensureYear(S.ym.slice(0,4));render()}});
+  $$('[data-mnow]',root).forEach(function(b){b.onclick=function(){S.ym=ymCur();ensureYear(S.ym.slice(0,4));render()}});
 }
+function lastDataYm(){var m='';rawTx().forEach(function(t){if(t.ym>m)m=t.ym});return m}
 function sum(list){return list.reduce(function(a,t){return a+t.amt},0)}
 function monthTx(ym){return allTx().filter(function(t){return t.ym===ym})}
 function despOf(list){return list.filter(function(t){return !isR(t)})}
@@ -525,29 +553,74 @@ function fazendaCard(cd){
   });
   return h+'</div><div class="legend"><span>Listrado = investimento</span></div></div>';
 }
-function breakdownCards(cd,tot){
-  var h=fazendaCard(cd);
-  var rt=totalsBy(cd,function(t){return t.seg||'A classificar'}),keys=Object.keys(rt).sort(function(a,b){return rt[b]-rt[a]}),mx=Math.max.apply(null,keys.map(function(k){return Math.abs(rt[k])}));
-  h+='<div class="card"><h3>Por responsável</h3><div class="rows">';
-  keys.forEach(function(k){
-    h+='<div class="brow"><div class="nm">'+dot(k)+'<span>'+esc(k)+'</span></div><div class="v num">'+money(rt[k])+'<span class="pct">'+(rt[k]/tot*100).toFixed(0)+'%</span></div><div class="bar"><i style="width:'+Math.max(0,rt[k]/mx*100)+'%;background:'+barBg(k)+'"></i></div></div>';
-  });
-  h+='</div><div class="legend"><span>Listrado = investimento</span></div></div>';
+/* "Onde foi o dinheiro": por responsável (casa e fazenda separadas) ou por categoria. Tocar numa linha abre o cruzamento
+   (as categorias de um responsável, ou quem gastou em uma categoria) e leva aos lançamentos daquela linha. */
+var SEG_NONE='A classificar',CAT_NONE='Sem categoria';
+function segOf(t){return t.seg||SEG_NONE}
+function catOf(t){return t.cat||CAT_NONE}
+function pctOf(v,tot){return tot?Math.round(v/tot*100)+'%':'0%'}
+function nLanc(list){var m={};list.forEach(function(t){m[t.pid||t.id]=1});return Object.keys(m).length}
+function bkRows(rows,tot,bg){   /* rows: [{key,label,value,dot,list,sub}] */
+  var mx=Math.max.apply(null,rows.map(function(r){return Math.abs(r.value)}).concat([1]));
+  return rows.map(function(r){
+    var open=S.bkOpen===r.key,h='<div class="bk"><button type="button" class="bkr" data-bk="'+esc(r.key)+'" aria-expanded="'+open+'"><span class="nm">'+(r.dot||'')+'<span class="t">'+esc(r.label)+'</span><span class="chev" aria-hidden="true">▸</span></span><span class="v num">'+money(r.value)+'<span class="pct">'+pctOf(r.value,tot)+'</span></span><span class="bar"><i style="width:'+Math.max(0,r.value/mx*100)+'%;background:'+(r.bg||'var(--accent)')+'"></i></span></button>';
+    if(open){
+      h+='<div class="bkx" data-bkx="'+esc(r.key)+'"><div class="hint">'+r.sub.title+'</div>'+r.sub.rows.map(function(s){return '<div class="kv"><span>'+esc(s.label)+'</span><span class="num">'+money(s.value)+'<span class="pct">'+pctOf(s.value,r.value)+'</span></span></div>'}).join('');
+      if(r.sub.see)h+='<button type="button" class="btn ghost" data-see="'+esc(r.key)+'">Ver os '+nLanc(r.list)+' '+(nLanc(r.list)===1?'lançamento':'lançamentos')+' em Gastos</button>';
+      h+='</div>';
+    }
+    return h+'</div>';
+  }).join('');
+}
+function crossRows(list,fn,top){   /* soma por chave, do maior para o menor; o resto vira "outras" */
+  var m=totalsBy(list,fn),ks=Object.keys(m).sort(function(a,b){return m[b]-m[a]}),rows=ks.slice(0,top).map(function(k){return {label:k,value:m[k]}});
+  if(ks.length>top){var rest=0;ks.slice(top).forEach(function(k){rest+=m[k]});rows.push({label:'Outras ('+(ks.length-top)+')',value:rest})}
+  return rows;
+}
+function whereCard(cd,tot,scope){
+  var see=scope==='mes';
+  var h='<div class="card" id="whereCard"><h3>Onde foi o dinheiro</h3><div class="sw" role="tablist">'+[['resp','Por responsável'],['cat','Por categoria']].map(function(x){return '<button type="button" role="tab" aria-selected="'+(S.bt===x[0])+'" class="'+(S.bt===x[0]?'on':'')+'" data-bt="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+  if(S.bt==='resp'){
+    var rt=totalsBy(cd,segOf),secs=[['Casa',function(k){return k!==SEG_NONE&&CASA.indexOf(k)>=0}],['Fazenda',function(k){return k!==SEG_NONE&&CASA.indexOf(k)<0}],['Sem responsável ainda',function(k){return k===SEG_NONE}]];
+    secs.forEach(function(sc){
+      var ks=Object.keys(rt).filter(sc[1]).sort(function(a,b){return rt[b]-rt[a]});if(!ks.length)return;
+      var st=0;ks.forEach(function(k){st+=rt[k]});
+      h+='<div class="bkg"><span>'+sc[0]+'</span><span class="num">'+money(st)+'<span class="pct">'+pctOf(st,tot)+'</span></span></div>';
+      h+=bkRows(ks.map(function(k){
+        var l=cd.filter(function(t){return segOf(t)===k});
+        return {key:'resp:'+k,label:k,value:rt[k],dot:k===SEG_NONE?'<span class="dot" style="background:var(--s0)"></span>':dot(k),bg:k===SEG_NONE?'var(--s0)':barBg(k),list:l,sub:{title:'Em que categorias foi o gasto de '+esc(k),rows:crossRows(l,catOf,6),see:see}};
+      }),tot);
+    });
+    h+='<div class="legend"><span>Barra = parte do total do período</span><span>Listrado = investimento</span></div>';
+  }else{
+    var cf=cd.filter(function(t){return S.catGrp==='all'||grpOfResp(t.seg)===(S.catGrp==='casa'?'casa':'fazenda')});
+    var cm=totalsBy(cf,catOf),ck=Object.keys(cm).sort(function(a,b){return cm[b]-cm[a]}),ct=sum(cf),shown=S.catAll?ck:ck.slice(0,8);
+    h+='<div class="chips" style="margin-bottom:6px">'+[['all','Tudo'],['casa','Casa'],['faz','Fazenda']].map(function(x){return '<button class="chip'+(S.catGrp===x[0]?' on':'')+'" data-cg="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+    if(!ck.length)h+='<div class="hint">Nada neste filtro.</div>';
+    h+=bkRows(shown.map(function(k){
+      var l=cf.filter(function(t){return catOf(t)===k});
+      return {key:'cat:'+k,label:k,value:cm[k],list:l,sub:{title:'Quem gastou em '+esc(k),rows:crossRows(l,segOf,8),see:see}};
+    }),ct);
+    if(ck.length>8)h+='<button type="button" class="btn ghost" id="catAllBtn" style="margin-top:10px;min-height:40px">'+(S.catAll?'Mostrar só as 8 maiores':'Ver todas as '+ck.length+' categorias')+'</button>';
+  }
+  return h+'</div>';
+}
+function breakdownCards(cd,tot,scope){
+  var h=whereCard(cd,tot,scope)+fazendaCard(cd);
+  var rt=totalsBy(cd,segOf);
   var N=rt['Nicolas']||0,A=rt['Ana Paula']||0,Sh=rt['Nicolas & Ana Paula']||0;
   if(N+A+Sh>0)h+='<div class="card"><h3>Casa por pessoa</h3><div class="kv"><span>Nicolas</span><span class="num">'+money(N+Sh/2)+'</span></div><div class="kv" style="margin-top:6px"><span>Ana Paula</span><span class="num">'+money(A+Sh/2)+'</span></div><p class="hint" style="margin:8px 0 0">Inclui metade do compartilhado ('+money(Sh)+').</p></div>';
-  var cf=cd.filter(function(t){return S.catGrp==='all'||grpOfResp(t.seg)===(S.catGrp==='casa'?'casa':'fazenda')});
-  var cm=totalsBy(cf,function(t){return t.cat||'Sem categoria'});
-  var ck=Object.keys(cm).sort(function(a,b){return cm[b]-cm[a]}).slice(0,8),cmx=ck.length?Math.max.apply(null,ck.map(function(k){return Math.abs(cm[k])})):1,ct=sum(cf);
-  h+='<div class="card"><h3>Por categoria</h3><div class="chips" style="margin-bottom:12px">'+[['all','Tudo'],['casa','Casa'],['faz','Fazenda']].map(function(x){return '<button class="chip'+(S.catGrp===x[0]?' on':'')+'" data-cg="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div class="rows">';
-  ck.forEach(function(k){h+='<div class="brow"><div class="nm"><span>'+esc(k)+'</span></div><div class="v num">'+money(cm[k])+'<span class="pct">'+(ct?(cm[k]/ct*100).toFixed(0):0)+'%</span></div><div class="bar"><i style="width:'+Math.max(0,cm[k]/cmx*100)+'%;background:var(--accent)"></i></div></div>'});
-  if(!ck.length)h+='<div class="hint">Nada neste filtro.</div>';
-  h+='</div></div>';
   var mm={};cd.forEach(function(t){var e=mm[t.key]||(mm[t.key]={n:t.desc,v:0,c:0});e.v+=t.amt;e.c++});
   var mk=Object.keys(mm).sort(function(a,b){return mm[b].v-mm[a].v}).slice(0,8);
   h+='<div class="card"><h3>Maiores lugares</h3><div class="rows">';
   mk.forEach(function(k){h+='<div class="kv"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">'+esc(mm[k].n)+(mm[k].c>1?'<span class="pct">×'+mm[k].c+'</span>':'')+'</span><span class="num">'+money(mm[k].v)+'</span></div>'});
   h+='</div></div>';
   return h;
+}
+/* mês sem nenhum lançamento (por exemplo, a fatura do mês vigente ainda não foi importada) */
+function emptyMonthCard(){
+  var last=lastDataYm();
+  return '<div class="card empty"><b>Sem lançamentos em '+ymLabel(S.ym)+'</b><span>Os gastos entram no mês da fatura que você escolhe ao importar o extrato.'+(last&&last!==S.ym?' O último mês com lançamentos é '+ymLabel(last)+'.':'')+'</span>'+(last&&last!==S.ym?'<button class="btn" data-gom="'+last+'">Ver '+ymLabel(last)+'</button>':'<button class="btn" id="goImp2">Importar o extrato</button>')+'</div>';
 }
 function resumoToggle(){
   return '<div class="chips" id="rToggle">'+[['mes','Mês'],['ano','Ano']].map(function(x){return '<button class="chip'+(S.rview===x[0]?' on':'')+'" data-rv="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
@@ -560,7 +633,17 @@ function setRv(v){
 function bindResumo(el){
   bindMonthNav(el);
   var gc=$('#goConf');if(gc)gc.onclick=function(){setTab('confirmar')};
-  $$('[data-cg]',el).forEach(function(b){b.onclick=function(){S.catGrp=b.dataset.cg;renderResumo()}});
+  var gi=$('#goImp2');if(gi)gi.onclick=function(){setTab('importar')};
+  $$('[data-cg]',el).forEach(function(b){b.onclick=function(){S.catGrp=b.dataset.cg;S.bkOpen='';renderResumo()}});
+  $$('[data-bt]',el).forEach(function(b){b.onclick=function(){S.bt=b.dataset.bt;S.bkOpen='';render()}});
+  $$('[data-bk]',el).forEach(function(b){b.onclick=function(){S.bkOpen=S.bkOpen===b.dataset.bk?'':b.dataset.bk;render()}});
+  var ca=$('#catAllBtn');if(ca)ca.onclick=function(){S.catAll=!S.catAll;render()};
+  $$('[data-see]',el).forEach(function(b){b.onclick=function(){
+    var k=b.dataset.see,kind=k.split(':')[0],v=k.slice(kind.length+1);
+    S.gx={seg:kind==='resp'?v:'',cat:kind==='cat'?v:''};S.q='';$('#q').value='';
+    S.gf=kind==='cat'?(S.catGrp==='casa'?'casa':S.catGrp==='faz'?'faz':'all'):'all';
+    setTab('gastos');
+  }});
   $$('[data-bar]',el).forEach(function(b){b.onclick=function(){S.ym=b.getAttribute('data-bar');render()}});
   $$('[data-gom]',el).forEach(function(b){b.onclick=function(){S.ym=b.getAttribute('data-gom');S.rview='mes';ensureYear(S.ym.slice(0,4));render()}});
   $$('[data-rv]',el).forEach(function(b){b.onclick=function(){setRv(b.dataset.rv)}});
@@ -581,12 +664,13 @@ function renderResumo(){
   var faz=tot-casa;
   var h=resumoToggle()+'<div class="mnav" id="rMnav">'+monthNav()+'</div>';
   h+='<div class="card"><h3>Despesas do mês</h3><div class="big">'+money(tot)+'</div>';
-  if(ptot){var dl=(tot-ptot)/Math.abs(ptot)*100;h+='<div class="delta">'+(dl>=0?'+':'')+dl.toFixed(0)+'% frente a '+ymShort(ymAdd(S.ym,-1))+' ('+money(ptot)+')</div>'}
+  if(ptot&&cur.length){var dl=(tot-ptot)/Math.abs(ptot)*100;h+='<div class="delta">'+(dl>=0?'+':'')+dl.toFixed(0)+'% frente a '+ymShort(ymAdd(S.ym,-1))+' ('+money(ptot)+')</div>'}
   if(rec>0){var sd=rec-tot;h+='<div class="kv" style="margin-top:10px"><span class="hint">Receitas '+money(rec)+'</span><span class="num '+(sd>=0?'pos':'neg')+'">Saldo '+money(sd)+'</span></div>'}
   if(tot>0)h+=splitBlock(casa,faz,tot);
-  else h+='<div class="delta" style="margin-top:8px">Sem despesas neste mês.</div>';
+  else if(cur.length)h+='<div class="delta" style="margin-top:8px">Sem despesas neste mês.</div>';
   h+='</div>'+notices();
-  if(tot>0)h+=breakdownCards(cd,tot);
+  if(tot>0)h+=breakdownCards(cd,tot,'mes');
+  else if(!cur.length)h+=emptyMonthCard();
   h+=trendCard();
   el.innerHTML=h;
   bindResumo(el);
@@ -606,7 +690,7 @@ function renderAno(el){
   h+='</div>'+notices();
   if(tot>0||rec>0){
     h+=yearChartCard(months,y);
-    if(tot>0)h+=breakdownCards(cd,tot);
+    if(tot>0)h+=breakdownCards(cd,tot,'ano');
   }else h+='<div class="card empty"><b>Sem lançamentos em '+y+'</b><span>Importe a planilha desse ano em Importar ou faça lançamentos manuais.</span></div>';
   el.innerHTML=h;
 }
@@ -722,8 +806,17 @@ function renderGastos(){
   var chips=[['all','Todos'],['casa','Casa'],['faz','Fazenda'],['rec','Receitas'],['pend','A confirmar']];
   $('#gChips').innerHTML=chips.map(function(c){return '<button class="chip'+(S.gf===c[0]?' on':'')+'" data-f="'+c[0]+'">'+c[1]+'</button>'}).join('');
   $$('#gChips [data-f]').forEach(function(b){b.onclick=function(){S.gf=b.dataset.f;renderGastos()}});
+  /* filtro exato vindo do Resumo (um responsável ou uma categoria), com opção de tirar */
+  var gxOn=!!(S.gx.seg||S.gx.cat);
+  $('#gX').innerHTML=(S.gx.seg?'<button class="chip on" data-gx="seg" aria-label="Tirar o filtro de responsável">Responsável: '+esc(S.gx.seg)+' ×</button>':'')+(S.gx.cat?'<button class="chip on" data-gx="cat" aria-label="Tirar o filtro de categoria">Categoria: '+esc(S.gx.cat)+' ×</button>':'');
+  $$('#gX [data-gx]').forEach(function(b){b.onclick=function(){S.gx[b.dataset.gx]='';renderGastos()}});
   var q=norm(S.q);
   var list=monthTx(S.ym).filter(function(t){
+    if(gxOn){
+      if(isR(t))return false;
+      if(S.gx.seg&&segOf(t)!==S.gx.seg)return false;
+      if(S.gx.cat&&catOf(t)!==S.gx.cat)return false;
+    }
     if(S.gf==='casa'&&(isR(t)||grpOfResp(t.seg)!=='casa'))return false;
     if(S.gf==='faz'&&(isR(t)||grpOfResp(t.seg)==='casa'))return false;
     if(S.gf==='rec'&&!isR(t))return false;
