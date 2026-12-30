@@ -601,7 +601,8 @@ function fazendaCard(cd){
   var rows=OPS.filter(function(o){return ops[o].c+ops[o].i!==0||o==='Leite'||o==='Granja'||o==='Peixe'});
   var mx=Math.max.apply(null,rows.map(function(o){return Math.abs(ops[o].c+ops[o].i)}).concat([1]));
   var h='<div class="card" id="fazCard"><h3>Fazenda por atividade</h3><div class="num" style="font-size:26px;line-height:1.1">'+money(tot)+'</div>';
-  h+='<p class="hint" style="margin:4px 0 12px">'+(edu?'Cartão do Eduardo: '+money(edu)+(exc?', menos '+money(exc)+' que você marcou como da casa.':', tudo conta como fazenda.'):'Gastos classificados como fazenda.')+'</p><div class="rows">';
+  var hc=sum(farm.filter(function(t){return t.card!=='Eduardo'}));   /* gastos da fazenda pagos nos cartões da casa ou sem cartão */
+  h+='<p class="hint" style="margin:4px 0 12px">'+(edu?'Cartão do Eduardo: '+money(edu)+(exc?', menos '+money(exc)+' que você marcou como da casa.':', tudo conta como fazenda.'):'Gastos classificados como fazenda.')+(edu&&hc?' Mais '+money(hc)+' da fazenda pagos fora do cartão do Eduardo.':'')+'</p><div class="rows">';
   rows.forEach(function(o){
     var v=ops[o].c+ops[o].i,color='var('+ATVVAR[o]+')';
     h+='<div class="brow" data-op="'+esc(o)+'"><div class="nm"><span class="dot" style="background:'+color+'"></span><span>'+esc(lbl(o))+'</span></div><div class="v num">'+money(v)+'<span class="pct">'+(tot?(v/tot*100).toFixed(0):0)+'%</span></div>';
@@ -988,10 +989,10 @@ function renderGastos(){
 function openSheet(html){$('#sheet').innerHTML=html;$('#sheetbg').classList.add('on')}
 function closeSheet(){$('#sheetbg').classList.remove('on');$('#sheet').innerHTML=''}
 /* cartão Eduardo = fazenda (operações); cartões Nicolas e Ana Paula = casa (pessoas); sem cartão (Pix, planilha) = todos */
-function respFor(card){return card==='Eduardo'?FARM.concat(CASA):(card==='Nicolas'||card==='Ana Paula')?CASA:RESP}
+function respFor(card){return card==='Eduardo'?FARM.concat(CASA):(card==='Nicolas'||card==='Ana Paula')?CASA.concat(FARM):RESP}   /* cartão da casa: pessoa, ou a atividade quando o gasto foi da fazenda */
 function respChips(sel,card){
   var list=respFor(card);if(sel&&list.indexOf(sel)<0)list=list.concat([sel]);   // um valor antigo continua visível
-  var hint=card==='Eduardo'?'Cartão do Eduardo é da fazenda: escolha a atividade. Uma pessoa da casa só para exceção, como um presente.':(card==='Nicolas'||card==='Ana Paula')?'Cartão '+card+' é da casa: escolha a pessoa.':'';
+  var hint=card==='Eduardo'?'Cartão do Eduardo é da fazenda: escolha a atividade. Uma pessoa da casa só para exceção, como um presente.':(card==='Nicolas'||card==='Ana Paula')?'Cartão '+card+' é da casa: escolha a pessoa. Se o gasto foi da fazenda, escolha a atividade.':'';
   return (hint?'<div class="hint">'+hint+'</div>':'')+'<div class="chips" id="sChips">'+list.map(function(s){return '<button type="button" class="chip'+(sel===s?' on':'')+'" data-seg="'+esc(s)+'">'+dot(s)+esc(lbl(s))+'</button>'}).join('')+'</div>'}
 function cardChips(sel){return '<div><div class="hint" style="margin-bottom:6px">Cartão usado</div><div class="chips" id="cChips">'+CARDS.concat(['']).map(function(c){return '<button type="button" class="chip'+(sel===c?' on':'')+'" data-card="'+esc(c)+'">'+(c?esc(c):'Sem cartão')+'</button>'}).join('')+'</div></div>'}
 function openEdit(id,opt){
