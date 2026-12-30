@@ -50,17 +50,17 @@ button{cursor:pointer}
 .brand{font-weight:600;font-size:17px;letter-spacing:-.01em}
 .brand small{display:block;font-weight:400;font-size:12px;color:var(--muted);letter-spacing:0}
 .main{flex:1;overflow-y:auto;padding:4px 16px 24px;min-height:0;position:relative}  /* position:relative contém os campos de arquivo invisíveis (position:absolute) para não esticarem a página */
-.view{display:none;flex-direction:column;gap:14px}
+.view{display:none;flex-direction:column;gap:16px}
 .view.on{display:flex}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
-.tab{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:11px;color:var(--muted);position:relative;border-radius:10px}
+.tab{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:12px;color:var(--muted);position:relative;border-radius:10px}
 .tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tab.on{color:var(--accent);font-weight:600}
 .badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--new);color:#4a3d00;border:1.5px solid var(--new-edge);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 4px}
 .badge[hidden]{display:none}   /* sem isso o "display:flex" acima vence o atributo hidden e aparece um "0" */
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .badge{color:#fff0a3}}
 :root[data-theme="dark"] .badge{color:#fff0a3}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
 .card h3{margin:0 0 12px;font-size:16px;font-weight:600;letter-spacing:0;color:var(--ink)}
 .card h3 small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px}
 .mnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -131,7 +131,7 @@ label.f input{color:var(--ink)}   /* o texto digitado não herda o cinza do rót
 .tx.maybe{background:var(--maybe);border-color:var(--maybe-edge)}
 .tx .d{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .tx .a{text-align:right}
-.tx .s{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);flex-wrap:wrap}
+.tx .s{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);flex-wrap:wrap}
 .pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--new-edge);background:var(--new);color:#4a3d00}
 .pill.m{border-color:var(--maybe-edge);background:var(--maybe);color:#6b3a10}
 .ctag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink2);white-space:nowrap}
@@ -206,6 +206,16 @@ tr.tot td{font-weight:600;border-top:2px solid var(--line)}
 .read .pbox .k{font-size:13px;color:var(--ink2)}
 .read .pbox .num{font-size:19px;display:block;margin-top:2px}
 .read .fix{margin-top:8px;min-height:40px;padding:8px 14px}
+/* topo: dois números grandes, casa e fazenda */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tile{border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tile.casa{background:var(--accent-soft)}
+.tile.faz{background:var(--teal-soft)}
+.tile .k{font-size:14px;font-weight:600;color:var(--ink2)}
+.tile .num{font-size:24px;line-height:1.15;letter-spacing:-.01em}
+.tile .p{font-size:13px;color:var(--muted)}
+.tile.casa .num{color:var(--accent)}
+.tile.faz .num{color:var(--teal)}
 .legend{display:flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink2);margin-top:8px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .cbrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
@@ -306,6 +316,7 @@ var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var BRL=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+var BRL0=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0,minimumFractionDigits:0});
 function money(n){return BRL.format(n||0)}
 function kfmt(n){return Math.abs(n)>=1000?(n/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+'k':String(Math.round(n))}
 function pad(n){return String(n).padStart(2,'0')}
@@ -395,7 +406,7 @@ function classify(grp,key,defResp){
     var rf=e?summarize(e,'fazenda',''):null;
     if(rf&&rf.restricted&&rf.tot>=2&&rf.consensus)return {status:'ok',seg:rf.seg,cat:rf.cat,auto:true};
     var sd=farmSeed(key);if(sd)return {status:'ok',seg:sd.seg,cat:sd.cat,auto:true};
-    if(rf&&rf.restricted)return {status:'maybe',seg:rf.seg,cat:rf.cat,auto:false};
+    if(rf)return {status:'maybe',seg:rf.seg,cat:rf.cat,auto:false};   /* inclui a exceção já confirmada (lugar que você marcou como da casa) */
     var gf=st.first[key.split(' ')[0]];
     if(gf&&gf.n>=2){var r3=summarize(gf,'fazenda','');if(r3.restricted&&r3.consensus)return {status:'new',seg:r3.seg,cat:r3.cat,auto:false}}
     return {status:'new',seg:'',cat:'',auto:false};
@@ -567,6 +578,10 @@ function notices(){
   if(Backend.mode==='local')h+='<div class="warn">Dados só neste navegador. Veja Ajustes para guardar na nuvem.</div>';
   return h;
 }
+function money0(n){return BRL0.format(Math.round(n||0))}
+function heroTiles(casa,faz,tot){
+  return '<div class="tiles"><div class="tile casa"><span class="k">Casa</span><span class="num">'+money0(casa)+'</span><span class="p">'+pctOf(casa,tot)+' do total</span></div><div class="tile faz"><span class="k">Fazenda</span><span class="num">'+money0(faz)+'</span><span class="p">'+pctOf(faz,tot)+' do total</span></div></div>';
+}
 function splitBlock(casa,faz,tot){
   var h='<div class="split" aria-hidden="true"><i style="width:'+(casa/tot*100)+'%;background:var(--s1)"></i><i style="width:'+(faz/tot*100)+'%;background:var(--teal)"></i></div>';
   h+='<div class="kv"><span class="l"><span class="dot" style="background:var(--s1)"></span>Casa</span><span class="num">'+money(casa)+'<span class="pct">'+(casa/tot*100).toFixed(0)+'%</span></span></div>';
@@ -578,7 +593,7 @@ function splitBlock(casa,faz,tot){
    Tudo da fazenda está no cartão Eduardo; o gasto de um cartão ainda sem operação aparece em "A classificar". */
 var OPS=['Leite','Granja','Peixe','Combustível','Outros','A classificar'];
 function fazendaCard(cd){
-  var farm=cd.filter(function(t){return t.card==='Eduardo'||grpOfResp(t.seg)==='fazenda'});
+  var farm=cd.filter(isFarm),exc=sum(cd.filter(eduExc));
   if(!farm.length)return '';
   var ops={},tot=sum(farm),edu=sum(cd.filter(function(t){return t.card==='Eduardo'}));
   OPS.forEach(function(o){ops[o]={c:0,i:0}});
@@ -586,7 +601,7 @@ function fazendaCard(cd){
   var rows=OPS.filter(function(o){return ops[o].c+ops[o].i!==0||o==='Leite'||o==='Granja'||o==='Peixe'});
   var mx=Math.max.apply(null,rows.map(function(o){return Math.abs(ops[o].c+ops[o].i)}).concat([1]));
   var h='<div class="card" id="fazCard"><h3>Fazenda por atividade</h3><div class="num" style="font-size:26px;line-height:1.1">'+money(tot)+'</div>';
-  h+='<p class="hint" style="margin:4px 0 12px">'+(edu?'Cartão do Eduardo: '+money(edu)+', tudo conta como fazenda.':'Gastos classificados como fazenda.')+'</p><div class="rows">';
+  h+='<p class="hint" style="margin:4px 0 12px">'+(edu?'Cartão do Eduardo: '+money(edu)+(exc?', menos '+money(exc)+' que você marcou como da casa.':', tudo conta como fazenda.'):'Gastos classificados como fazenda.')+'</p><div class="rows">';
   rows.forEach(function(o){
     var v=ops[o].c+ops[o].i,color='var('+ATVVAR[o]+')';
     h+='<div class="brow" data-op="'+esc(o)+'"><div class="nm"><span class="dot" style="background:'+color+'"></span><span>'+esc(lbl(o))+'</span></div><div class="v num">'+money(v)+'<span class="pct">'+(tot?(v/tot*100).toFixed(0):0)+'%</span></div>';
@@ -598,8 +613,10 @@ function fazendaCard(cd){
 /* "Onde foi o dinheiro": por responsável (casa e fazenda separadas) ou por categoria. Tocar numa linha abre o cruzamento
    (as categorias de um responsável, ou quem gastou em uma categoria) e leva aos lançamentos daquela linha. */
 var SEG_NONE='A classificar',CAT_NONE='Sem categoria',FAZ_NONE='Fazenda a classificar';
-function isFarm(t){return t.card==='Eduardo'||grpOfResp(t.seg)==='fazenda'}
-function eduLoose(t){return t.card==='Eduardo'&&!isR(t)&&(!t.seg||CASA.indexOf(t.seg)>=0)}   /* cartão do Eduardo sem atividade (ou marcado como casa) */
+/* exceção: um gasto do cartão do Eduardo que você confirmou como da casa (ex.: presente da Ana Paula) */
+function eduExc(t){return t.card==='Eduardo'&&CASA.indexOf(t.seg)>=0&&t.status==='ok'&&!t.auto}
+function isFarm(t){return (t.card==='Eduardo'&&!eduExc(t))||grpOfResp(t.seg)==='fazenda'}
+function eduLoose(t){return t.card==='Eduardo'&&!isR(t)&&(!t.seg||(CASA.indexOf(t.seg)>=0&&!eduExc(t)))}   /* cartão do Eduardo sem atividade (ou marcado como casa) */
 function segOf(t){return eduLoose(t)?FAZ_NONE:(t.seg||SEG_NONE)}
 function catOf(t){return t.cat||CAT_NONE}
 function pctOf(v,tot){return tot?Math.round(v/tot*100)+'%':'0%'}
@@ -653,7 +670,7 @@ function breakdownCards(cd,tot,scope){
   var h=fazendaCard(cd)+whereCard(cd,tot,scope);
   var rt=totalsBy(cd,segOf);
   var N=rt['Nicolas']||0,A=rt['Ana Paula']||0,Sh=rt['Nicolas & Ana Paula']||0;   /* segOf já tira daqui o que é do cartão do Eduardo */
-  if(N+A+Sh>0)h+='<div class="card"><h3>Casa por pessoa</h3><div class="kv"><span>Nicolas</span><span class="num">'+money(N+Sh/2)+'</span></div><div class="kv" style="margin-top:6px"><span>Ana Paula</span><span class="num">'+money(A+Sh/2)+'</span></div><p class="hint" style="margin:8px 0 0">Inclui metade do compartilhado ('+money(Sh)+').</p></div>';
+  if(scope!=='mes'&&N+A+Sh>0)h+='<div class="card"><h3>Casa por pessoa</h3><div class="kv"><span>Nicolas</span><span class="num">'+money(N+Sh/2)+'</span></div><div class="kv" style="margin-top:6px"><span>Ana Paula</span><span class="num">'+money(A+Sh/2)+'</span></div><p class="hint" style="margin:8px 0 0">Inclui metade do compartilhado ('+money(Sh)+').</p></div>';
   if(scope==='mes')return h;   /* no mês, o maior gasto já está na Leitura do mês */
   var mm={};cd.forEach(function(t){var e=mm[t.key]||(mm[t.key]={n:t.desc,v:0,c:0});e.v+=t.amt;e.c++});
   var mk=Object.keys(mm).sort(function(a,b){return mm[b].v-mm[a].v}).slice(0,8);
@@ -688,7 +705,8 @@ function readCard(cd,tot){
   /* pontos de atenção */
   var at=[];
   var loose=raw.filter(eduLoose);
-  if(loose.length)at.push('<b>'+loose.length+' '+(loose.length===1?'gasto':'gastos')+' do cartão do Eduardo sem atividade</b>, '+money(sum(loose))+'. Pela sua regra, tudo nesse cartão é fazenda.'+(S.readonly?'':'<br><button type="button" class="btn ghost fix" id="eduFix">Separar em Granja, Leite, Tilápia</button>'));
+  var canFix=loose.some(function(t){return grpOfResp(classify('fazenda',t.key,'').seg)==='fazenda'});
+  if(loose.length)at.push('<b>'+loose.length+' '+(loose.length===1?'gasto':'gastos')+' do cartão do Eduardo sem atividade</b>, '+money(sum(loose))+'. Pela sua regra, tudo nesse cartão é fazenda.'+(canFix&&!S.readonly?'<br><button type="button" class="btn ghost fix" id="eduFix">Separar em Granja, Leite, Tilápia</button>':' Escolha a atividade de cada um em Gastos, filtro Fazenda.'));
   if(big&&big.amt>=tot*0.15)at.push('<b>'+esc(big.desc)+'</b> sozinho é '+pctOf(big.amt,tot)+' do mês'+(big.status!=='ok'?' e ainda não foi confirmado':'')+'.');
   var fc=raw.filter(function(t){return !isFarm(t)&&FARMCAT_RE.test(norm(t.cat))});
   if(fc.length)at.push('<b>'+money(sum(fc))+' de gastos da fazenda</b> foram pagos nos cartões da casa ('+fc.length+' '+(fc.length===1?'lançamento':'lançamentos')+') e hoje contam como casa.');
@@ -702,7 +720,7 @@ function readCard(cd,tot){
   var pc=raw.map(function(t){var q=parcOf(t);return q?{t:t,q:q,rest:round2(q.left*t.amt)}:null}).filter(Boolean);
   if(pc.length){
     var rest=0,next=0,endNext=0;pc.forEach(function(x){rest+=x.rest;next+=x.t.amt;if(x.q.left===1)endNext++});
-    h+='<div class="sec"><div class="lbl">Parcelas em aberto</div><div class="pgrid"><div class="pbox"><span class="k">Ainda a pagar</span><span class="num">'+money(rest)+'</span></div><div class="pbox"><span class="k">Já na próxima fatura</span><span class="num">'+money(next)+'</span></div></div>';
+    h+='</div><div class="card read" id="parcCard"><h3>Parcelas em aberto<small>Compras que ainda vão cair nas próximas faturas</small></h3><div class="sec"><div class="pgrid"><div class="pbox"><span class="k">Ainda a pagar</span><span class="num">'+money(rest)+'</span></div><div class="pbox"><span class="k">Já na próxima fatura</span><span class="num">'+money(next)+'</span></div></div>';
     h+='<div class="hint">'+pc.length+' compras parceladas'+(endNext?', '+endNext+' terminam na próxima fatura':'')+'. As maiores:</div><ul style="margin-top:6px">';
     pc.sort(function(a,b){return b.rest-a.rest}).slice(0,3).forEach(function(x){h+='<li><span class="ic" style="background:var(--accent-soft);color:var(--accent)">'+x.q.left+'</span><span><b>'+esc(x.t.desc.replace(PARC_RE,' ').trim())+'</b>: faltam '+x.q.left+' de '+x.q.n+', '+money(x.rest)+' ('+money(x.t.amt)+' por mês)</span></li>'});
     h+='</ul></div>';
@@ -726,22 +744,22 @@ function readCard(cd,tot){
   if(sk)ec.push('<b>'+sm[sk].n+' compras pequenas em '+esc(sm[sk].d)+'</b> somam '+money(sm[sk].v)+'. Pequenos gastos repetidos pesam no fim do mês.');
   var fee=raw.filter(function(t){return FEE_RE.test(norm(t.desc))});
   if(sum(fee)>0)ec.push('<b>'+money(sum(fee))+' em juros, IOF ou tarifas.</b> Esse dinheiro não compra nada.');
-  if(ec.length)h+='<div class="sec"><div class="lbl">Onde dá para economizar</div><ul>'+ec.slice(0,3).map(function(x){return '<li class="ec"><span class="ic">$</span><span>'+x+'</span></li>'}).join('')+'</ul></div>';
+  if(ec.length)h+='</div><div class="card read" id="econCard"><h3>Onde dá para economizar<small>Com base nos gastos da casa deste mês</small></h3><div class="sec"><ul>'+ec.slice(0,3).map(function(x){return '<li class="ec"><span class="ic">$</span><span>'+x+'</span></li>'}).join('')+'</ul></div>';
   return h+'</div>';
 }
 /* separa o cartão do Eduardo pela regra: o que o app já sabe vai direto, o resto fica na fazenda para você escolher a atividade */
 function fixEduardo(btn){
   var items=rawTx().filter(function(t){return t.ym===S.ym&&eduLoose(t)&&!(t.split&&t.split.length)}).map(function(t){
     var c=classify('fazenda',t.key,''),n=Object.assign({},t,{grp:'fazenda'});
-    if(c.seg){n.seg=c.seg;n.cat=c.cat||'';n.status=c.status==='ok'?'ok':'maybe';n.auto=!!c.auto}
-    else{n.seg='';n.cat='';n.status='new';n.auto=false}
+    if(grpOfResp(c.seg)!=='fazenda')return null;   /* sem atividade conhecida, ou lugar que já foi exceção da casa: fica para você confirmar */
+    n.seg=c.seg;n.cat=c.cat||'';n.status=c.status==='ok'?'ok':'maybe';n.auto=!!c.auto;
     return n;
-  });
+  }).filter(Boolean);
   if(!items.length)return;
   if(btn){btn.disabled=true;btn.textContent='Separando…'}
   writeAll(items).then(function(k){
     var ok=items.filter(function(t){return t.seg}).length;
-    toast(ok+' com atividade; '+(items.length-ok)+' ficaram na fazenda para você escolher');render();
+    toast(items.length+' '+(items.length===1?'gasto separado':'gastos separados')+' por atividade');render();
   },function(e){toast('Não consegui gravar ('+(e&&e.code||'erro')+')');if(btn){btn.disabled=false;btn.textContent='Tentar de novo'}});
 }
 /* mês sem nenhum lançamento (por exemplo, a fatura do mês vigente ainda não foi importada) */
@@ -794,7 +812,7 @@ function renderResumo(){
   h+='<div class="card"><h3>Despesas do mês</h3><div class="big">'+money(tot)+'</div>';
   if(ptot&&cur.length){var dl=(tot-ptot)/Math.abs(ptot)*100;h+='<div class="delta">'+(dl>=0?'+':'')+dl.toFixed(0)+'% frente a '+ymShort(ymAdd(S.ym,-1))+' ('+money(ptot)+')</div>'}
   if(rec>0){var sd=rec-tot;h+='<div class="kv" style="margin-top:10px"><span class="hint">Receitas '+money(rec)+'</span><span class="num '+(sd>=0?'pos':'neg')+'">Saldo '+money(sd)+'</span></div>'}
-  if(tot>0)h+=splitBlock(casa,faz,tot);
+  if(tot>0)h+=heroTiles(casa,faz,tot);
   else if(cur.length)h+='<div class="delta" style="margin-top:8px">Sem despesas neste mês.</div>';
   h+='</div>'+notices();
   if(tot>0)h+=readCard(cd,tot)+breakdownCards(cd,tot,'mes');
@@ -813,7 +831,7 @@ function renderAno(el){
   h+='<div class="card"><h3>Despesas de '+y+'</h3><div class="big">'+money(tot)+'</div>';
   if(nm)h+='<div class="delta">Média de '+money(tot/nm)+' por mês ('+nm+' '+(nm===1?'mês':'meses')+' com lançamentos)</div>';
   if(rec>0){var sd=rec-tot;h+='<div class="kv" style="margin-top:10px"><span class="hint">Receitas '+money(rec)+'</span><span class="num '+(sd>=0?'pos':'neg')+'">Saldo '+money(sd)+'</span></div>'}
-  if(tot>0)h+=splitBlock(casa,faz,tot);
+  if(tot>0)h+=heroTiles(casa,faz,tot);
   else h+='<div class="delta" style="margin-top:8px">Sem despesas em '+y+'.</div>';
   h+='</div>'+notices();
   if(tot>0||rec>0){
@@ -970,10 +988,10 @@ function renderGastos(){
 function openSheet(html){$('#sheet').innerHTML=html;$('#sheetbg').classList.add('on')}
 function closeSheet(){$('#sheetbg').classList.remove('on');$('#sheet').innerHTML=''}
 /* cartão Eduardo = fazenda (operações); cartões Nicolas e Ana Paula = casa (pessoas); sem cartão (Pix, planilha) = todos */
-function respFor(card){return card==='Eduardo'?FARM:(card==='Nicolas'||card==='Ana Paula')?CASA:RESP}
+function respFor(card){return card==='Eduardo'?FARM.concat(CASA):(card==='Nicolas'||card==='Ana Paula')?CASA:RESP}
 function respChips(sel,card){
   var list=respFor(card);if(sel&&list.indexOf(sel)<0)list=list.concat([sel]);   // um valor antigo continua visível
-  var hint=card==='Eduardo'?'Cartão Eduardo é da fazenda: escolha a operação.':(card==='Nicolas'||card==='Ana Paula')?'Cartão '+card+' é da casa: escolha a pessoa.':'';
+  var hint=card==='Eduardo'?'Cartão do Eduardo é da fazenda: escolha a atividade. Uma pessoa da casa só para exceção, como um presente.':(card==='Nicolas'||card==='Ana Paula')?'Cartão '+card+' é da casa: escolha a pessoa.':'';
   return (hint?'<div class="hint">'+hint+'</div>':'')+'<div class="chips" id="sChips">'+list.map(function(s){return '<button type="button" class="chip'+(sel===s?' on':'')+'" data-seg="'+esc(s)+'">'+dot(s)+esc(lbl(s))+'</button>'}).join('')+'</div>'}
 function cardChips(sel){return '<div><div class="hint" style="margin-bottom:6px">Cartão usado</div><div class="chips" id="cChips">'+CARDS.concat(['']).map(function(c){return '<button type="button" class="chip'+(sel===c?' on':'')+'" data-card="'+esc(c)+'">'+(c?esc(c):'Sem cartão')+'</button>'}).join('')+'</div></div>'}
 function openEdit(id,opt){
