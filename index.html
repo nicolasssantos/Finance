@@ -687,7 +687,8 @@ function readCard(cd,tot){
   /* pontos de atenção */
   var at=[];
   var loose=raw.filter(eduLoose);
-  if(loose.length)at.push('<b>'+loose.length+' '+(loose.length===1?'gasto':'gastos')+' do cartão do Eduardo sem atividade</b>, '+money(sum(loose))+'. Pela sua regra, tudo nesse cartão é fazenda.'+(S.readonly?'':'<br><button type="button" class="btn ghost fix" id="eduFix">Separar em Granja, Leite, Tilápia</button>'));
+  var canFix=loose.some(function(t){return (t.seg&&CASA.indexOf(t.seg)>=0)||!!classify('fazenda',t.key,'').seg});
+  if(loose.length)at.push('<b>'+loose.length+' '+(loose.length===1?'gasto':'gastos')+' do cartão do Eduardo sem atividade</b>, '+money(sum(loose))+'. Pela sua regra, tudo nesse cartão é fazenda.'+(canFix&&!S.readonly?'<br><button type="button" class="btn ghost fix" id="eduFix">Separar em Granja, Leite, Tilápia</button>':' Escolha a atividade de cada um em Gastos, filtro Fazenda.'));
   if(big&&big.amt>=tot*0.15)at.push('<b>'+esc(big.desc)+'</b> sozinho é '+pctOf(big.amt,tot)+' do mês'+(big.status!=='ok'?' e ainda não foi confirmado':'')+'.');
   var fc=raw.filter(function(t){return !isFarm(t)&&FARMCAT_RE.test(norm(t.cat))});
   if(fc.length)at.push('<b>'+money(sum(fc))+' de gastos da fazenda</b> foram pagos nos cartões da casa ('+fc.length+' '+(fc.length===1?'lançamento':'lançamentos')+') e hoje contam como casa.');
